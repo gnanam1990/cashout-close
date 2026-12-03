@@ -361,6 +361,13 @@ export async function closeBatch(
       [tenantId, expectedRunId],
     )
   ).rows;
+  const openExceptions = await db.query<{ count: string }>(
+    "select count(*)::text as count from exceptions where tenant_id=$1 and run_id=$2 and state in ('open','assigned')",
+    [tenantId, expectedRunId],
+  );
+  if (BigInt(openExceptions.rows[0]?.count ?? "0") > 0n) {
+    throw new RunError("EXCEPTIONS_OPEN", "Assign or accept every exception before close.", 422);
+  }
   const exportRows = rows.map((row) => ({
     payout_id: row.payout_id,
     provider_ref: row.provider_ref,

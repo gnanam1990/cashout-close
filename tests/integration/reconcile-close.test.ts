@@ -150,6 +150,17 @@ describe("M03-M06 reconciliation and close", () => {
           closeBatch(db, seeded.tenantId, seeded.operatorId, seeded.batchId, run.runId),
         ),
       ).rejects.toThrow(/differ/i);
+      await expect(
+        asTenant(appUrl, seeded.tenantId, (db) =>
+          closeBatch(db, seeded.tenantId, seeded.reviewerId, seeded.batchId, run.runId),
+        ),
+      ).rejects.toThrow(/exception/i);
+      await asTenant(appUrl, seeded.tenantId, async (db) => {
+        await db.query(
+          "update exceptions set state='accepted', acted_by=$1, acted_at=now() where tenant_id=$2 and run_id=$3",
+          [seeded.operatorId, seeded.tenantId, run.runId],
+        );
+      });
       const close = await asTenant(appUrl, seeded.tenantId, (db) =>
         closeBatch(db, seeded.tenantId, seeded.reviewerId, seeded.batchId, run.runId),
       );

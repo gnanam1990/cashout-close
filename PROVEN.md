@@ -59,3 +59,9 @@ Evidence classes: fixture, public, keyless, authenticated, production. Secrets a
 - Live external evidence: authenticated CMC `NOT_RUN` because no CMC key has been supplied; live Stellar `NOT_RUN` because the event path uses synthetic fixture evidence. Adapter code paths are read-only and bounded.
 
 - Clean-checkout acceptance: cloned current public `main` into `/tmp/cashout-clean-8PvYkU/repo`, ran `pnpm install --frozen-lockfile` and `pnpm verify`; exit 0 with 7 unit tests and 17 PostgreSQL integration tests passing.
+
+## 2026-12-03 close-gate hardening
+
+- Close policy now rejects reviewer close while any exception remains `open` or `assigned`; integration evidence covers rejection before acceptance and successful close after all exceptions are marked `accepted`.
+- Fresh end-to-end API/worker proof after the hardening: batch `sample-e2e-mx6zpudm` (`866780a3-8eb0-4edc-b640-a4df63e75bfe`) reached `closed_with_exceptions` only after row exceptions were accepted; export digest prefix `5ecf566aca898d09`.
+- Post-hardening `pnpm verify` exit 0 with 7 unit tests and 17 PostgreSQL integration tests passing.

@@ -83,14 +83,23 @@ execFileSync("pnpm", ["worker:once"], { cwd: process.cwd(), stdio: "pipe" });
 const runPayload = await api<{
   run: { status: string };
   rows: Array<{
+    id: string;
     payout_id: string;
     residual_minor: string | null;
     approval_gap_minor: string | null;
     delivery_state: string;
+    reasons: string[];
   }>;
 }>(operator, `/api/v1/orgs/${org}/runs/${run.runId}`);
 if (runPayload.run.status !== "succeeded")
   throw new Error(`run did not succeed: ${runPayload.run.status}`);
+for (const row of runPayload.rows.filter((row) => row.reasons.length > 0)) {
+  await api(operator, `/api/v1/orgs/${org}/rows/${row.id}/exceptions`, {
+    method: "POST",
+    body: JSON.stringify({ action: "accept", note: "Accepted in synthetic demo review" }),
+  });
+}
+
 await api(operator, `/api/v1/orgs/${org}/batches/${batch.batchId}/review`, {
   method: "POST",
   body: "{}",
