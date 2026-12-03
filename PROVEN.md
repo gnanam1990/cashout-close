@@ -15,4 +15,4 @@ Evidence classes: fixture, public, keyless, authenticated, production. Secrets a
 - T-002 green evidence: disposable PostgreSQL database migration test passed; second migration run applied zero migrations and retained `schema_migrations` tracking.
 - T-004 green evidence: unit redaction test passed for authorization, API key, cookie, password, token and raw provider response fields.
 - Probe defaults are safe and explicit: `pnpm exec tsx scripts/probe-cmc.ts` output `{"status":"NOT_RUN","reason":"set ALLOW_LIVE_PROBES=true for authorized live probes"}`; Stellar probe returned the same `NOT_RUN` guard.
-- T-001 clean-clone install/build remains pending until the scaffold commit exists and can be cloned.
+- T-001 green evidence: clean GitHub clone `/tmp/cashout-clean-kZUWmf/repo` completed `pnpm install --frozen-lockfile` and `pnpm build` with exit 0 at commit `39afe24`.
