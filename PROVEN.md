@@ -65,3 +65,6 @@ Evidence classes: fixture, public, keyless, authenticated, production. Secrets a
 - Close policy now rejects reviewer close while any exception remains `open` or `assigned`; integration evidence covers rejection before acceptance and successful close after all exceptions are marked `accepted`.
 - Fresh end-to-end API/worker proof after the hardening: batch `sample-e2e-mx6zpudm` (`866780a3-8eb0-4edc-b640-a4df63e75bfe`) reached `closed_with_exceptions` only after row exceptions were accepted; export digest prefix `5ecf566aca898d09`.
 - Post-hardening `pnpm verify` exit 0 with 7 unit tests and 17 PostgreSQL integration tests passing.
+
+- Final clean-checkout acceptance for commit `e52d767`: cloned public `main` into `/tmp/cashout-final-4ikIVH/repo`, ran `pnpm install --frozen-lockfile` and `pnpm verify`; exit 0 with 7 unit tests and 17 PostgreSQL integration tests passing.
+- Final Playwright proof after close-gate hardening: `pnpm test:e2e` exit 0, 1 smoke test passed against the freshest accepted-exception close.
