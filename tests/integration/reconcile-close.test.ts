@@ -19,6 +19,8 @@ import {
 } from "../../packages/db/src/index";
 import { withMigratedDatabase } from "./helpers";
 
+delete process.env.CMC_API_KEY;
+
 async function example(name: string) {
   return JSON.parse(await readFile(`docs/build-pack/08-reference/examples/${name}`, "utf8"));
 }

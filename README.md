@@ -54,7 +54,7 @@ pnpm test:e2e                       # Playwright smoke test, requires the dev se
 
 Bundled files in `docs/build-pack/08-reference/examples` are synthetic. The UI labels benchmark and settlement provenance as synthetic fixture evidence. The application blocks `CUSTOMER` evidence unless `ALLOW_CUSTOMER_DATA=true` is explicitly configured.
 
-Live CMC is intentionally **not** called without a user-provided API key. Stellar and CMC adapter helpers are read-only, bounded, server-side requests; the deterministic demo uses fixture evidence.
+Live CMC is intentionally **not** called without a user-provided API key. When `CMC_API_KEY` is present in the worker environment, reconciliation uses the read-only authenticated CMC conversion endpoint and reuses identical in-run target quotes through a zero-credit cache entry. Without that environment variable the deterministic demo uses clearly labeled fixture evidence. Stellar and CMC adapter helpers are read-only, bounded, server-side requests.
 
 ## Operational boundaries
 

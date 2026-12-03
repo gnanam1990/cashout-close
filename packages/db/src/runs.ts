@@ -1,6 +1,10 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { createHash } from "node:crypto";
-import { fixtureBenchmark, verifySyntheticChain } from "@cashout-close/adapters";
+import {
+  fetchCmcConversion,
+  fixtureBenchmark,
+  verifySyntheticChain,
+} from "@cashout-close/adapters";
 import { reconcileRow, sha256Canonical } from "@cashout-close/domain";
 import type { Queryable } from "./types.js";
 
@@ -153,6 +157,7 @@ export async function processReconcileRun(db: Queryable, tenantId: string, runId
   await db.query("delete from row_results where tenant_id=$1 and run_id=$2", [tenantId, runId]);
   await db.query("delete from exceptions where tenant_id=$1 and run_id=$2", [tenantId, runId]);
   const rowOutputs: any[] = [];
+  const benchmarkCache = new Map<string, Awaited<ReturnType<typeof fetchCmcConversion>>>();
   for (const row of approved.rows) {
     const chainResult = verifySyntheticChain({
       network: row.network,
@@ -194,8 +199,28 @@ export async function processReconcileRun(db: Queryable, tenantId: string, runId
       candidates.some((key) => provider.conflicts.has(key)) ||
       (cashout ? receipts.conflicts.has(`${row.payout_id}:${cashout.cashout_id}`) : false);
     let benchmark: ReturnType<typeof fixtureBenchmark> | null = null;
+    let benchmarkMode = "unavailable";
     if (cashout) {
-      benchmark = fixtureBenchmark(new Date(cashout.event_at).toISOString());
+      const targetAt = new Date(cashout.event_at).toISOString();
+      benchmarkMode = "fixture";
+      const cacheKey = `${policy.cmc_asset_id}:${b.currency}:${targetAt}`;
+      const cachedBenchmark = benchmarkCache.get(cacheKey);
+      if (cachedBenchmark) {
+        benchmark = { ...cachedBenchmark, creditCount: 0 };
+        benchmarkMode = "cache";
+      } else if (process.env.CMC_API_KEY) {
+        benchmark = await fetchCmcConversion({
+          apiKey: process.env.CMC_API_KEY,
+          assetId: Number(policy.cmc_asset_id),
+          currency: b.currency,
+          targetAt,
+          maxOffsetSeconds: Number(policy.max_quote_offset_seconds ?? 300),
+        });
+        benchmarkCache.set(cacheKey, benchmark);
+        benchmarkMode = "live";
+      } else {
+        benchmark = fixtureBenchmark(targetAt);
+      }
       await db.query(
         `insert into benchmark_observations
          (tenant_id,batch_id,payout_id,asset_id,currency,target_at,base_at,quote_at,rate,rate_text,status,failure_reason,adapter_mode,credit_count)
@@ -214,7 +239,7 @@ export async function processReconcileRun(db: Queryable, tenantId: string, runId
           benchmark.rate,
           benchmark.status,
           benchmark.reason,
-          b.classification === "SYNTHETIC" ? "fixture" : "unimplemented",
+          benchmarkMode,
           benchmark.creditCount,
         ],
       );
@@ -248,7 +273,13 @@ export async function processReconcileRun(db: Queryable, tenantId: string, runId
       benchmark_minus_gross: output.benchmarkToGrossMinor?.toString() ?? null,
       residual_formula: "gross - fee - net",
       evidence_state: deliveryState,
-      benchmark_source: benchmark ? "synthetic CMC fixture" : "unavailable",
+      benchmark_source: benchmark
+        ? benchmarkMode === "live"
+          ? "authenticated CMC live"
+          : benchmarkMode === "cache"
+            ? "authenticated CMC in-run cache"
+            : "synthetic CMC fixture"
+        : "unavailable",
       settlement_source: "synthetic Horizon fixture",
     };
     await db.query(

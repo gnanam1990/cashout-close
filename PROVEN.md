@@ -56,7 +56,7 @@ Evidence classes: fixture, public, keyless, authenticated, production. Secrets a
 - Playwright proof: `pnpm test:e2e` exit 0; smoke test signed in as operator, opened the closed batch, observed the synthetic CMC provenance label, residual exception and redacted CSV link.
 - Final local gate before M07 commit: `pnpm verify` exit 0, including lint, format check, strict typecheck, production build, 7 unit tests and 17 PostgreSQL integration tests.
 - GitHub CI was green for M02 (`58s`) and M03-M06 (`1m4s`); the older M01 run failed only because `DECISIONS.md` was not Prettier-formatted, and subsequent main runs corrected that formatting issue.
-- Live external evidence: authenticated CMC `NOT_RUN` because no CMC key has been supplied; live Stellar `NOT_RUN` because the event path uses synthetic fixture evidence. Adapter code paths are read-only and bounded.
+- At that point, authenticated CMC was `NOT_RUN` because no CMC key had been supplied; live Stellar remains `NOT_RUN` because the event path uses synthetic fixture evidence. Adapter code paths are read-only and bounded. This CMC status is superseded by the authorized live evidence below.
 
 - Clean-checkout acceptance: cloned current public `main` into `/tmp/cashout-clean-8PvYkU/repo`, ran `pnpm install --frozen-lockfile` and `pnpm verify`; exit 0 with 7 unit tests and 17 PostgreSQL integration tests passing.
 
@@ -68,3 +68,11 @@ Evidence classes: fixture, public, keyless, authenticated, production. Secrets a
 
 - Final clean-checkout acceptance for commit `e52d767`: cloned public `main` into `/tmp/cashout-final-4ikIVH/repo`, ran `pnpm install --frozen-lockfile` and `pnpm verify`; exit 0 with 7 unit tests and 17 PostgreSQL integration tests passing.
 - Final Playwright proof after close-gate hardening: `pnpm test:e2e` exit 0, 1 smoke test passed against the freshest accepted-exception close.
+
+## 2026-12-03 authorized live CMC evidence
+
+- User supplied a CMC API key in-chat. The key was used only through process environment variables, was not written to `.env`, Git, logs or `PROVEN.md`, and redacted outputs were stored locally under ignored `.local/` files.
+- S01 probe: `ALLOW_LIVE_PROBES=true CMC_PROBE_TIME=2026-12-01T12:00:00Z pnpm exec tsx scripts/probe-cmc.ts` returned `OBSERVED`, HTTP 200, endpoint `/v2/tools/price-conversion`, error code 0 and credit count 1.
+- Adapter normalization proof: authenticated conversion for asset 3408 to UAH at `2026-12-01T12:00:00Z` normalized as `usable`, base/quote timestamps exactly `2026-12-01T12:00:00.000Z`, rate `45.149205910322486`, credit count 1.
+- Worker integration proof: batch `sample-e2e-mx70rt26` (`c96d2fbd-a06d-40e8-b555-67b51f3ab883`) completed through the authenticated API/worker/close flow. payout-001 benchmark observation is `live` credit 1; payout-002 identical target is `cache` credit 0; both benchmark amounts are `451492` UAH minor. Row explanations label `authenticated CMC live` and `authenticated CMC in-run cache`.
+- Live Stellar remains `NOT_RUN`; settlement evidence in the demo remains synthetic fixture evidence.
