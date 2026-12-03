@@ -105,7 +105,7 @@ export async function completeJob(
       await client.end();
     }
   }
-  if ("connect" in input && typeof input.connect === "function") {
+  if ("connect" in input && typeof input.connect === "function" && "totalCount" in input) {
     const client = await input.connect();
     try {
       const result = await client.query(sql, params);

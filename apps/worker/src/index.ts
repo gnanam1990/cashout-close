@@ -26,8 +26,13 @@ async function processOne() {
     );
   } catch (error) {
     await client.query("rollback").catch(() => undefined);
+    const failureClient = new Client({ connectionString: databaseUrl });
+    await failureClient.connect().catch(() => undefined);
+    await failureClient
+      .query("select set_config('app.tenant_id', $1, false)", [job.tenant_id])
+      .catch(() => undefined);
     await failJob(
-      client,
+      failureClient,
       job.tenant_id,
       job.id,
       job.fencing_token,
@@ -35,8 +40,15 @@ async function processOne() {
       error instanceof Error ? error.message : "job failed",
       true,
     ).catch(() => false);
+    await failureClient.end().catch(() => undefined);
     console.error(
-      JSON.stringify({ level: "error", msg: "job failed", job_id: job.id, type: job.type }),
+      JSON.stringify({
+        level: "error",
+        msg: "job failed",
+        job_id: job.id,
+        type: job.type,
+        error: error instanceof Error ? error.message : "job failed",
+      }),
     );
   } finally {
     await client.end();

@@ -15,7 +15,7 @@ export async function GET(
     const payload = await withTenant(getDbPool(), context.org.tenantId, async (db) => {
       const batchResult = await db.query(
         `select b.id, b.batch_ref, b.status, b.revision, b.classification, b.currency, b.provider_id,
-                b.approved_at, b.created_at, p.program_ref
+                b.approved_at, b.created_at, b.current_run_id, p.program_ref
          from batches b join programs p on p.tenant_id=b.tenant_id and p.id=b.program_id
          where b.tenant_id = $1 and b.id = $2`,
         [context.org.tenantId, batchId],

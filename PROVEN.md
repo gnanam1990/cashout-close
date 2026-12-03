@@ -46,3 +46,14 @@ Evidence classes: fixture, public, keyless, authenticated, production. Secrets a
 - Integration evidence: synthetic sample batch reconciles payout-001/002 benchmark value `399000`, payout-002 residual `10000`, approval gap `25000`, payout-003 `unobserved`; rerun replay is stable.
 - Close evidence: direct close before review rejects, maker close rejects, reviewer close succeeds as `closed_with_exceptions`, SHA-256 export digests are emitted, and correction draft advances the batch to revision 4.
 - Reconciliation work is queued through the durable jobs table and processed by the separate worker; row outputs, exceptions, review decisions, immutable closes and redacted CSV/JSON exports are tenant-scoped by RLS.
+
+## 2026-12-03 M07 event acceptance evidence
+
+- End-to-end API/worker/close proof: `pnpm exec tsx scripts/demo-e2e.ts` exit 0 for batch `sample-e2e-mx6zgz5p` (`300940df-c527-46db-bf9b-5683bbd5d433`). Provider revision 2, receipt revision 3, worker-processed run `succeeded`, close `closed_with_exceptions`, 3 export rows, digest prefix `6d2cf6556e99b1e8`.
+- Row-level demo evidence: payout-001 `corroborated` residual `0` approval gap `0`; payout-002 `corroborated` residual `10000` approval gap `25000`; payout-003 `unobserved` with null derived delivery variance.
+- Worker defect evidence: one-shot worker initially failed with `Client has already been connected. You cannot reuse a client.` because `completeJob` treated an already-connected `Client` as a pool. The fencing/job completion path was fixed and the same job then succeeded.
+- Browser proof: `pnpm exec tsx scripts/ui-audit.ts` exit 0 at 1440x1000, 820x1000 and 390x844 with reduced motion enabled. No console errors, no document horizontal overflow, and no visible targets under the audit threshold after the final pass. Screenshots are local-only under `.local/ui-audit/` and are not committed.
+- Playwright proof: `pnpm test:e2e` exit 0; smoke test signed in as operator, opened the closed batch, observed the synthetic CMC provenance label, residual exception and redacted CSV link.
+- Final local gate before M07 commit: `pnpm verify` exit 0, including lint, format check, strict typecheck, production build, 7 unit tests and 17 PostgreSQL integration tests.
+- GitHub CI was green for M02 (`58s`) and M03-M06 (`1m4s`); the older M01 run failed only because `DECISIONS.md` was not Prettier-formatted, and subsequent main runs corrected that formatting issue.
+- Live external evidence: authenticated CMC `NOT_RUN` because no CMC key has been supplied; live Stellar `NOT_RUN` because the event path uses synthetic fixture evidence. Adapter code paths are read-only and bounded.

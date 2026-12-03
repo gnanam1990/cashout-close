@@ -85,3 +85,47 @@ export function fixtureBenchmark(targetAt: string): NormalizedBenchmark {
     creditCount: 0,
   };
 }
+
+export async function fetchCmcConversion(input: {
+  apiKey: string;
+  assetId: number;
+  currency: string;
+  targetAt: string;
+  maxOffsetSeconds: number;
+}): Promise<NormalizedBenchmark> {
+  const url = new URL("https://pro-api.coinmarketcap.com/v2/tools/price-conversion");
+  url.searchParams.set("id", String(input.assetId));
+  url.searchParams.set("amount", "1");
+  url.searchParams.set("convert", input.currency);
+  url.searchParams.set("time", input.targetAt);
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 5000);
+  try {
+    const response = await fetch(url, {
+      signal: controller.signal,
+      redirect: "error",
+      headers: { accept: "application/json", "X-CMC_PRO_API_KEY": input.apiKey },
+    });
+    if (!response.ok)
+      return {
+        status: "unusable",
+        reason: `HTTP_${response.status}`,
+        rate: null,
+        baseAt: null,
+        quoteAt: null,
+        creditCount: null,
+      };
+    return normalizeCmcConversion(await response.json(), input);
+  } catch {
+    return {
+      status: "unusable",
+      reason: "CMC_UNAVAILABLE",
+      rate: null,
+      baseAt: null,
+      quoteAt: null,
+      creditCount: null,
+    };
+  } finally {
+    clearTimeout(timeout);
+  }
+}

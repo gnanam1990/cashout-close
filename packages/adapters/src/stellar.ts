@@ -58,6 +58,56 @@ export function verifyHorizonPaymentFixture(
   };
 }
 
+export async function fetchHorizonPayment(
+  expected: ExpectedChainInput,
+  issuer: string,
+): Promise<ChainVerification> {
+  const base =
+    expected.network === "stellar_public"
+      ? "https://horizon.stellar.org"
+      : "https://horizon-testnet.stellar.org";
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 5000);
+  try {
+    const [transactionResponse, operationsResponse] = await Promise.all([
+      fetch(`${base}/transactions/${expected.transaction_hash}`, {
+        signal: controller.signal,
+        redirect: "error",
+        headers: { accept: "application/json" },
+      }),
+      fetch(`${base}/transactions/${expected.transaction_hash}/operations`, {
+        signal: controller.signal,
+        redirect: "error",
+        headers: { accept: "application/json" },
+      }),
+    ]);
+    if (!transactionResponse.ok || !operationsResponse.ok) {
+      return {
+        verified: false,
+        reason: "TRANSACTION_NOT_FOUND",
+        amountAtomic: null,
+        observedAt: null,
+        operationType: null,
+        digestInput: { transaction_hash: expected.transaction_hash },
+      };
+    }
+    const transaction = await transactionResponse.json();
+    const operations = await operationsResponse.json();
+    return verifyHorizonPaymentFixture({ transaction, operations }, expected, issuer);
+  } catch {
+    return {
+      verified: false,
+      reason: "HORIZON_UNAVAILABLE",
+      amountAtomic: null,
+      observedAt: null,
+      operationType: null,
+      digestInput: { transaction_hash: expected.transaction_hash },
+    };
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
 export function verifySyntheticChain(expected: ExpectedChainInput): ChainVerification {
   return {
     verified: true,
