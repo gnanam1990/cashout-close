@@ -10,7 +10,7 @@ import {
   requireWriteActor,
   isActor,
   sessionCookieOptions,
-} from "../../../../lib/server";
+} from "@/lib/server";
 
 export const runtime = "nodejs";
 

@@ -139,6 +139,68 @@ export async function clearSession(request: NextRequest) {
   if (token) await revokeSession(getDbPool(), token);
 }
 
+export async function readBoundedJson(request: NextRequest, maxBytes = 5 * 1024 * 1024) {
+  const declared = Number(request.headers.get("content-length") ?? 0);
+  if (declared > maxBytes) {
+    throw Object.assign(new Error("Request body is too large."), {
+      statusCode: 413,
+      errorCode: "BODY_TOO_LARGE",
+    });
+  }
+  const text = await request.text();
+  if (new TextEncoder().encode(text).length > maxBytes) {
+    throw Object.assign(new Error("Request body is too large."), {
+      statusCode: 413,
+      errorCode: "BODY_TOO_LARGE",
+    });
+  }
+  try {
+    return JSON.parse(text) as unknown;
+  } catch {
+    throw Object.assign(new Error("Request body is invalid."), {
+      statusCode: 422,
+      errorCode: "INVALID_JSON",
+    });
+  }
+}
+
+export function requiredIdempotencyKey(request: NextRequest) {
+  const key = request.headers.get("idempotency-key");
+  if (!key || key.length > 128) {
+    throw Object.assign(new Error("Idempotency-Key header is required."), {
+      statusCode: 422,
+      errorCode: "IDEMPOTENCY_KEY_REQUIRED",
+    });
+  }
+  return key;
+}
+
+export function errorFromUnknown(error: unknown) {
+  const typed = error as {
+    status?: number;
+    statusCode?: number;
+    code?: string;
+    errorCode?: string;
+    message?: string;
+    issues?: Array<{ path: unknown; code: string }>;
+  };
+  const status = typed.status ?? typed.statusCode ?? 500;
+  const code =
+    typed.code ?? typed.errorCode ?? (status === 500 ? "INTERNAL_ERROR" : "REQUEST_FAILED");
+  const issues = Array.isArray(typed.issues)
+    ? typed.issues.map((issue) => ({
+        path: Array.isArray(issue.path) ? issue.path.join(".") : String(issue.path ?? ""),
+        code: issue.code,
+      }))
+    : [];
+  return apiError(
+    status,
+    code,
+    status === 500 ? "Request failed." : (typed.message ?? "Request failed."),
+    issues,
+  );
+}
+
 export function hashForDiagnostics(value: string) {
   return sha256Text(value).slice(0, 12);
 }
