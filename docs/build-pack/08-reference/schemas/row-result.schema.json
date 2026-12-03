@@ -1,0 +1,179 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:cashout-close:row-result:v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "payout_id",
+    "currency",
+    "approved_minor",
+    "benchmark_minor",
+    "gross_minor",
+    "fee_minor",
+    "net_minor",
+    "approval_to_benchmark_minor",
+    "benchmark_to_gross_minor",
+    "residual_minor",
+    "approval_gap_minor",
+    "settlement_state",
+    "delivery_state",
+    "evidence_grade",
+    "reasons",
+    "source_digests"
+  ],
+  "properties": {
+    "payout_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$",
+      "maxLength": 64
+    },
+    "currency": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$",
+      "maxLength": 3
+    },
+    "approved_minor": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]{0,17})$",
+      "maxLength": 18
+    },
+    "benchmark_minor": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^(0|-?[1-9][0-9]{0,17})$",
+          "maxLength": 19
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "gross_minor": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]{0,17})$",
+          "maxLength": 18
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "fee_minor": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]{0,17})$",
+          "maxLength": 18
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "net_minor": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]{0,17})$",
+          "maxLength": 18
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "approval_to_benchmark_minor": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^(0|-?[1-9][0-9]{0,17})$",
+          "maxLength": 19
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "benchmark_to_gross_minor": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^(0|-?[1-9][0-9]{0,17})$",
+          "maxLength": 19
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "residual_minor": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^(0|-?[1-9][0-9]{0,17})$",
+          "maxLength": 19
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "approval_gap_minor": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^(0|-?[1-9][0-9]{0,17})$",
+          "maxLength": 19
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "settlement_state": {
+      "enum": [
+        "verified",
+        "unverified",
+        "unsupported"
+      ]
+    },
+    "delivery_state": {
+      "enum": [
+        "unobserved",
+        "provider_pending",
+        "provider_reported",
+        "corroborated",
+        "conflicting",
+        "provider_failed"
+      ]
+    },
+    "evidence_grade": {
+      "enum": [
+        "none",
+        "provider_reported",
+        "corroborated"
+      ]
+    },
+    "reasons": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Z][A-Z0-9_]{2,63}$",
+        "maxLength": 64
+      },
+      "uniqueItems": true
+    },
+    "source_digests": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$",
+        "maxLength": 64
+      },
+      "uniqueItems": true
+    }
+  }
+}

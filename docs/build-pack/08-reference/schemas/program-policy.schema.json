@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:cashout-close:program-policy:v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "program_ref",
+    "policy_version",
+    "provider_id",
+    "currency",
+    "fiat_scale",
+    "network",
+    "asset_code",
+    "issuer",
+    "asset_scale",
+    "cmc_asset_id",
+    "max_quote_offset_seconds",
+    "permit_future_sample",
+    "min_evidence",
+    "residual_tolerance_minor",
+    "max_approval_gap_minor"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "program_ref": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$",
+      "maxLength": 64
+    },
+    "policy_version": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 2147483647
+    },
+    "provider_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$",
+      "maxLength": 64
+    },
+    "currency": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$",
+      "maxLength": 3
+    },
+    "fiat_scale": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 6
+    },
+    "network": {
+      "enum": [
+        "stellar_public",
+        "stellar_testnet"
+      ]
+    },
+    "asset_code": {
+      "const": "USDC"
+    },
+    "issuer": {
+      "type": "string",
+      "pattern": "^G[A-Z2-7]{55}$",
+      "maxLength": 56
+    },
+    "asset_scale": {
+      "const": 7
+    },
+    "cmc_asset_id": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 2147483647
+    },
+    "max_quote_offset_seconds": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 300
+    },
+    "permit_future_sample": {
+      "type": "boolean"
+    },
+    "min_evidence": {
+      "enum": [
+        "provider_reported",
+        "corroborated"
+      ]
+    },
+    "residual_tolerance_minor": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]{0,17})$",
+      "maxLength": 18
+    },
+    "max_approval_gap_minor": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]{0,17})$",
+      "maxLength": 18
+    }
+  }
+}

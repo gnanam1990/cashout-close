@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "program_ref": "sample-program",
+  "policy_version": 1,
+  "provider_id": "sample-partner",
+  "currency": "UAH",
+  "fiat_scale": 2,
+  "network": "stellar_testnet",
+  "asset_code": "USDC",
+  "issuer": "GDYCX6ZAOALMMGYO4CFPK3ZFKTGRCA4CO3ILUVJ3VXYXE7P36BA5BNSM",
+  "asset_scale": 7,
+  "cmc_asset_id": 3408,
+  "max_quote_offset_seconds": 300,
+  "permit_future_sample": false,
+  "min_evidence": "corroborated",
+  "residual_tolerance_minor": "100",
+  "max_approval_gap_minor": "30000"
+}

@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "close_id": "close-001",
+  "version": 1,
+  "supersedes_close_id": null,
+  "closed_at": "2026-12-01T13:00:00Z",
+  "status": "closed_with_exceptions",
+  "classification": "SYNTHETIC",
+  "currency": "UAH",
+  "approved_total_minor": "1200000",
+  "provider_only_delivered_minor": "0",
+  "corroborated_delivered_minor": "775000",
+  "open_positive_exposure_minor": "25000",
+  "open_overage_minor": "0",
+  "net_gap_on_observed_rows_minor": "25000",
+  "approved_rows": 3,
+  "provider_only_rows": 0,
+  "corroborated_rows": 2,
+  "open_rows": 2,
+  "unquantified_open_rows": 1,
+  "rows": [
+    {
+      "row_label": "R-0001",
+      "approved_minor": "400000",
+      "observed_net_minor": "400000",
+      "delivery_state": "corroborated",
+      "evidence_grade": "corroborated",
+      "approval_gap_minor": "0",
+      "resolution_status": "resolved",
+      "reason_codes": []
+    },
+    {
+      "row_label": "R-0002",
+      "approved_minor": "400000",
+      "observed_net_minor": "375000",
+      "delivery_state": "corroborated",
+      "evidence_grade": "corroborated",
+      "approval_gap_minor": "25000",
+      "resolution_status": "open",
+      "reason_codes": [
+        "RESIDUAL_OVER_TOLERANCE"
+      ]
+    },
+    {
+      "row_label": "R-0003",
+      "approved_minor": "400000",
+      "observed_net_minor": null,
+      "delivery_state": "unobserved",
+      "evidence_grade": "none",
+      "approval_gap_minor": null,
+      "resolution_status": "unquantified",
+      "reason_codes": [
+        "CASHOUT_UNOBSERVED"
+      ]
+    }
+  ]
+}

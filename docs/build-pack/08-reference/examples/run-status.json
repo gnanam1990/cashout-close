@@ -1,0 +1,11 @@
+{
+  "run_id": "run-001",
+  "batch_id": "batch-001",
+  "revision": 3,
+  "state": "succeeded",
+  "attempt": 1,
+  "processed_rows": 3,
+  "total_rows": 3,
+  "input_digest": "0396a892388dae8a0495baf820635f244e304e2f75a0370834dc5f8e42f83730",
+  "error_code": null
+}

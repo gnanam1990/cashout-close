@@ -1,0 +1,221 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:cashout-close:close-export:v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "close_id",
+    "version",
+    "supersedes_close_id",
+    "closed_at",
+    "status",
+    "classification",
+    "currency",
+    "approved_total_minor",
+    "provider_only_delivered_minor",
+    "corroborated_delivered_minor",
+    "open_positive_exposure_minor",
+    "open_overage_minor",
+    "net_gap_on_observed_rows_minor",
+    "approved_rows",
+    "provider_only_rows",
+    "corroborated_rows",
+    "open_rows",
+    "unquantified_open_rows",
+    "rows"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "close_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$",
+      "maxLength": 64
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 2147483647
+    },
+    "supersedes_close_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$",
+          "maxLength": 64
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "closed_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$",
+      "maxLength": 35
+    },
+    "status": {
+      "enum": [
+        "closed_complete",
+        "closed_with_exceptions"
+      ]
+    },
+    "classification": {
+      "enum": [
+        "SYNTHETIC",
+        "CUSTOMER"
+      ]
+    },
+    "currency": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$",
+      "maxLength": 3
+    },
+    "approved_total_minor": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]{0,37})$",
+      "maxLength": 38
+    },
+    "provider_only_delivered_minor": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]{0,37})$",
+      "maxLength": 38
+    },
+    "corroborated_delivered_minor": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]{0,37})$",
+      "maxLength": 38
+    },
+    "open_positive_exposure_minor": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]{0,37})$",
+      "maxLength": 38
+    },
+    "open_overage_minor": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]{0,37})$",
+      "maxLength": 38
+    },
+    "net_gap_on_observed_rows_minor": {
+      "type": "string",
+      "pattern": "^(0|-?[1-9][0-9]{0,37})$",
+      "maxLength": 39
+    },
+    "approved_rows": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 5000
+    },
+    "provider_only_rows": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 5000
+    },
+    "corroborated_rows": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 5000
+    },
+    "open_rows": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 5000
+    },
+    "unquantified_open_rows": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 5000
+    },
+    "rows": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 5000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "row_label",
+          "approved_minor",
+          "observed_net_minor",
+          "delivery_state",
+          "evidence_grade",
+          "approval_gap_minor",
+          "resolution_status",
+          "reason_codes"
+        ],
+        "properties": {
+          "row_label": {
+            "type": "string",
+            "pattern": "^R-[0-9]{4,6}$",
+            "maxLength": 8
+          },
+          "approved_minor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,17})$",
+            "maxLength": 18
+          },
+          "observed_net_minor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,17})$",
+                "maxLength": 18
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "delivery_state": {
+            "enum": [
+              "unobserved",
+              "provider_pending",
+              "provider_reported",
+              "corroborated",
+              "conflicting",
+              "provider_failed"
+            ]
+          },
+          "evidence_grade": {
+            "enum": [
+              "none",
+              "provider_reported",
+              "corroborated"
+            ]
+          },
+          "approval_gap_minor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(0|-?[1-9][0-9]{0,17})$",
+                "maxLength": 19
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "resolution_status": {
+            "enum": [
+              "resolved",
+              "open",
+              "unquantified"
+            ]
+          },
+          "reason_codes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Z][A-Z0-9_]{2,63}$",
+              "maxLength": 64
+            },
+            "uniqueItems": true
+          }
+        }
+      }
+    }
+  }
+}

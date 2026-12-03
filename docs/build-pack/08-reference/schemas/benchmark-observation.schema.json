@@ -1,0 +1,213 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:cashout-close:benchmark-observation:v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "provider",
+    "mode",
+    "endpoint",
+    "asset_id",
+    "currency",
+    "target_at",
+    "base_at",
+    "quote_at",
+    "observed_at",
+    "rate",
+    "status",
+    "reason",
+    "credit_count",
+    "response_digest"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "provider": {
+      "const": "coinmarketcap"
+    },
+    "mode": {
+      "enum": [
+        "fixture",
+        "keyless_public",
+        "authenticated"
+      ]
+    },
+    "endpoint": {
+      "enum": [
+        "/v2/tools/price-conversion",
+        "/public-api/v2/tools/price-conversion",
+        "/v3/cryptocurrency/quotes/historical"
+      ]
+    },
+    "asset_id": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 2147483647
+    },
+    "currency": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$",
+      "maxLength": 3
+    },
+    "target_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$",
+      "maxLength": 35
+    },
+    "base_at": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$",
+          "maxLength": 35
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "quote_at": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$",
+          "maxLength": 35
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "observed_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$",
+      "maxLength": 35
+    },
+    "rate": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9]{1,12}(\\.[0-9]{1,30})?$",
+          "maxLength": 43
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "status": {
+      "enum": [
+        "usable",
+        "unavailable",
+        "stale",
+        "invalid",
+        "not_entitled"
+      ]
+    },
+    "reason": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9_]{2,63}$",
+          "maxLength": 64
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "credit_count": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "response_digest": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "maxLength": 64
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "usable"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "base_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "maxLength": 35
+          },
+          "quote_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$",
+            "maxLength": 35
+          },
+          "rate": {
+            "type": "string",
+            "pattern": "^[0-9]{1,12}(\\.[0-9]{1,30})?$",
+            "maxLength": 43
+          },
+          "reason": {
+            "type": "null"
+          },
+          "response_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "maxLength": 64
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "enum": [
+              "unavailable",
+              "stale",
+              "invalid",
+              "not_entitled"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "reason": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_]{2,63}$",
+            "maxLength": 64
+          }
+        }
+      }
+    }
+  ]
+}

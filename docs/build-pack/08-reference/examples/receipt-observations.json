@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "classification": "SYNTHETIC",
+  "batch_ref": "sample-batch-001",
+  "currency": "UAH",
+  "provider_id": "sample-partner",
+  "expected_batch_revision": 2,
+  "source_id": "sample-independent-source",
+  "rows": [
+    {
+      "receipt_id": "receipt-001",
+      "revision": 1,
+      "supersedes_revision": null,
+      "payout_id": "payout-001",
+      "provider_ref": "ref-001",
+      "cashout_id": "cash-001",
+      "observed_at": "2026-12-01T12:00:00Z",
+      "net_local_minor": "400000",
+      "source_class": "recipient_receipt",
+      "evidence_digest": "1d2d32d24e15a74a75ac894b9ff805b2aae7198e0037216063ffb29edd7ee8f3"
+    },
+    {
+      "receipt_id": "receipt-002",
+      "revision": 1,
+      "supersedes_revision": null,
+      "payout_id": "payout-002",
+      "provider_ref": "ref-002",
+      "cashout_id": "cash-002",
+      "observed_at": "2026-12-01T12:00:00Z",
+      "net_local_minor": "375000",
+      "source_class": "recipient_receipt",
+      "evidence_digest": "ca49b51f817f46b1beea46eb5e5c2a95fea4bb445cfd06f338c5426fde0512b0"
+    }
+  ]
+}

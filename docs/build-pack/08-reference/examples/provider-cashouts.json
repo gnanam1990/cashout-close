@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "classification": "SYNTHETIC",
+  "batch_ref": "sample-batch-001",
+  "currency": "UAH",
+  "provider_id": "sample-partner",
+  "expected_batch_revision": 1,
+  "rows": [
+    {
+      "payout_id": "payout-001",
+      "provider_ref": "ref-001",
+      "cashout_id": "cash-001",
+      "revision": 1,
+      "supersedes_revision": null,
+      "status": "PAID",
+      "event_at": "2026-12-01T12:00:00Z",
+      "converted_usdc_atomic": "1000000000",
+      "gross_local_minor": "400000",
+      "fee_local_minor": "0",
+      "net_local_minor": "400000"
+    },
+    {
+      "payout_id": "payout-002",
+      "provider_ref": "ref-002",
+      "cashout_id": "cash-002",
+      "revision": 1,
+      "supersedes_revision": null,
+      "status": "PAID",
+      "event_at": "2026-12-01T12:00:00Z",
+      "converted_usdc_atomic": "1000000000",
+      "gross_local_minor": "390000",
+      "fee_local_minor": "5000",
+      "net_local_minor": "375000"
+    }
+  ]
+}

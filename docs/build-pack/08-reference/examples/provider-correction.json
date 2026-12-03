@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "classification": "SYNTHETIC",
+  "batch_ref": "sample-batch-001",
+  "currency": "UAH",
+  "provider_id": "sample-partner",
+  "expected_batch_revision": 4,
+  "rows": [
+    {
+      "payout_id": "payout-002",
+      "provider_ref": "ref-002",
+      "cashout_id": "cash-002",
+      "revision": 2,
+      "supersedes_revision": 1,
+      "status": "PAID",
+      "event_at": "2026-12-01T12:00:00Z",
+      "converted_usdc_atomic": "1000000000",
+      "gross_local_minor": "390000",
+      "fee_local_minor": "15000",
+      "net_local_minor": "375000"
+    }
+  ]
+}

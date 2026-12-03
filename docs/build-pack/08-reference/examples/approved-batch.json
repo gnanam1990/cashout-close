@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "classification": "SYNTHETIC",
+  "batch_ref": "sample-batch-001",
+  "currency": "UAH",
+  "provider_id": "sample-partner",
+  "program_ref": "sample-program",
+  "policy_version": 1,
+  "approved_at": "2026-12-01T10:00:00Z",
+  "expected_batch_revision": null,
+  "rows": [
+    {
+      "payout_id": "payout-001",
+      "expected_provider_ref": "ref-001",
+      "approved_local_minor": "400000",
+      "chain": {
+        "network": "stellar_testnet",
+        "transaction_hash": "6c44b43c8bf453342a931c03e3486e1e6b227823aa7690d7df37d23d9242b08d",
+        "operation_id": "987650001",
+        "payer": "GBZGEAHI7DAAUPQU2MVZ45WQ5JQQLR3O6BQDJFENGTPRT7KIAAY2AYUY",
+        "destination": "GCPLMTQECSXUZRLPH6L6ZTG4LH7AFLJJL37KHAYF5PIH5YTQ325XIF6A",
+        "expected_usdc_atomic": "1000000000"
+      }
+    },
+    {
+      "payout_id": "payout-002",
+      "expected_provider_ref": "ref-002",
+      "approved_local_minor": "400000",
+      "chain": {
+        "network": "stellar_testnet",
+        "transaction_hash": "9d87280aa132762744f571149d6a0053fd158204fa86fbfbd45692d5ae688fec",
+        "operation_id": "987650002",
+        "payer": "GBZGEAHI7DAAUPQU2MVZ45WQ5JQQLR3O6BQDJFENGTPRT7KIAAY2AYUY",
+        "destination": "GCBDGESPREK3ADMPYY3K5LDCJMS4HQB6O373MQNZ3LVOQ5W7VRE3TREV",
+        "expected_usdc_atomic": "1000000000"
+      }
+    },
+    {
+      "payout_id": "payout-003",
+      "expected_provider_ref": "ref-003",
+      "approved_local_minor": "400000",
+      "chain": {
+        "network": "stellar_testnet",
+        "transaction_hash": "4e5a871c9bf5d6c4bc9e3ec9fe311d57f2db53789cdee1223d8bc09f2dcb23f1",
+        "operation_id": "987650003",
+        "payer": "GBZGEAHI7DAAUPQU2MVZ45WQ5JQQLR3O6BQDJFENGTPRT7KIAAY2AYUY",
+        "destination": "GAUISVJJHADJLNFC5JJGS4GYXFB2SCAYU2Q5KJZDGV7QG4VOPGAJ646J",
+        "expected_usdc_atomic": "1000000000"
+      }
+    }
+  ]
+}
