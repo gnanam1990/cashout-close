@@ -78,3 +78,20 @@ Evidence classes: fixture, public, keyless, authenticated, production. Secrets a
 - Live Stellar remains `NOT_RUN`; settlement evidence in the demo remains synthetic fixture evidence.
 
 - Live-provenance browser proof: `pnpm test:e2e` exit 0 after the smoke assertion was generalized to accept the authenticated CMC provenance label; the freshest demo close remains browser-visible.
+
+## 2026-12-03 correctness hardening after live CMC integration
+
+- Transaction-boundary proof: worker code now performs `prepareReconcileBenchmarks` before `begin`; the transactional `processReconcileRun` receives prefetched benchmark values and records rows, observations, exceptions, run status and job completion atomically.
+- T-024 green: mocked authenticated CMC integration made exactly one fetch for the shared payout-001/payout-002 target, persisted payout-001 as `live` credit 1 and payout-002 as `cache` credit 0, preserved rate `45.149205910322486` losslessly, and stored request/response SHA-256 digests plus signed offset 0.
+- Run-scoped benchmark evidence: migration `0006_run_scoped_benchmark_trace.sql` scopes observations by run and stores signed offset/request digest/response digest, avoiding silent fixture-versus-live reuse across correction runs.
+- Close export contract proof: integration validates frozen export JSON against `docs/build-pack/08-reference/schemas/close-export.schema.json`; rows use redacted `R-0001` labels and do not contain `payout_id` or `provider_ref`.
+- Correction immutability proof: integration creates correction revision 4, imports provider correction revision 2, closes version 2, verifies `supersedes_close_id`, and confirms the original export digest bytes remain unchanged.
+- T-031 green: a queued run created at revision 3 is rejected with `STALE_RUN` after evidence advances to revision 4 and cannot republish itself as the current batch run.
+- Exact arithmetic proof expanded: 100 deterministic pseudo-random complete rows preserve the signed telescoping identity, and nonzero fiat/asset scales are covered. `pnpm test:unit` currently passes 9 unit tests.
+- PostgreSQL integration proof currently passes 21 tests, including close schema validation, correction versioning, live-CMC prefetch dedupe and stale-run protection.
+- Worker hardening proof: heartbeat support uses the separate least-privilege `cashout_worker` role; migration `0008_worker_role.sql` revokes queue claiming from the web `cashout_app` role.
+- Real worker-role E2E proof: after applying migrations `0007_close_run_integrity.sql` and `0008_worker_role.sql`, `pnpm exec tsx scripts/demo-e2e.ts` exit 0 for batch `sample-e2e-mx71k9yu` (`1bfc60a2-370d-4340-a78e-d8322ae8dee3`), run `succeeded`, close `closed_with_exceptions`, export rows 3, digest prefix `8b88915bee44b267`.
+- Row drill-down browser proof: `pnpm test:e2e` exit 0. The smoke test opens payout-001 drill-down, verifies exact approval/benchmark/residual lineage, opens payout-002 drill-down, observes `RESIDUAL_OVER_TOLERANCE`, and returns to the redacted export link.
+- Stellar adapter hardening proof: mocked Horizon pagination preserves operation id `1152921504606846977` losslessly and rejects an untrusted cross-origin pagination URL; synthetic demo settlement still verifies only static fixture-labeled payment evidence.
+- Final hardening gate: `pnpm verify` exit 0 with 9 unit tests and 21 PostgreSQL integration tests; `pnpm test:e2e` exit 0 with the row drill-down smoke test.
+- Final UI audit: `pnpm exec tsx scripts/ui-audit.ts` exit 0 at desktop/tablet/phone widths for both batch detail and row drill-down; zero console errors, zero horizontal overflow and zero visible targets below 40px height. `ui-ux-pro-max` accessibility/responsive checklist guidance was applied to the new drill-down surface.

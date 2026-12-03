@@ -1,4 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { createHash } from "node:crypto";
+
 export interface NormalizedBenchmark {
   status: "usable" | "unusable";
   reason: string | null;
@@ -6,6 +8,9 @@ export interface NormalizedBenchmark {
   baseAt: string | null;
   quoteAt: string | null;
   creditCount: number | null;
+  offsetSeconds?: number | null;
+  signedOffsetSeconds?: number | null;
+  responseDigest?: string | null;
 }
 
 function isoSeconds(value: string) {
@@ -40,8 +45,13 @@ export function normalizeCmcConversion(
       quoteAt: quote.last_updated ?? null,
       creditCount: status?.credit_count ?? null,
     };
-  const rateNumber = quote.price;
-  if (typeof rateNumber !== "number" || !Number.isFinite(rateNumber) || rateNumber <= 0)
+  const rateText = typeof quote.price === "string" ? quote.price : null;
+  const boundedDecimal =
+    rateText !== null &&
+    /^\d+(?:\.\d{1,18})?$/.test(rateText) &&
+    /[1-9]/.test(rateText.replace(".", "")) &&
+    rateText.replace(".", "").replace(/^0+(?=\d)/, "").length <= 38;
+  if (!boundedDecimal)
     return {
       status: "unusable",
       reason: "RATE_UNAVAILABLE",
@@ -60,19 +70,50 @@ export function normalizeCmcConversion(
     return {
       status: "unusable",
       reason: "QUOTE_STALE",
-      rate: String(rateNumber),
+      rate: rateText,
       baseAt,
       quoteAt,
       creditCount: status?.credit_count ?? null,
+      offsetSeconds: offset,
+      signedOffsetSeconds: quoteAtSeconds - target,
     };
   return {
     status: "usable",
     reason: null,
-    rate: String(rateNumber),
+    rate: rateText,
     baseAt,
     quoteAt,
     creditCount: status?.credit_count ?? null,
+    offsetSeconds: offset,
+    signedOffsetSeconds: quoteAtSeconds - target,
   };
+}
+
+function escapeRegex(value: string) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function extractPriceText(text: string, currency: string) {
+  const quotePattern = new RegExp(
+    `"quote"\\s*:\\s*\\{[\\s\\S]*?"${escapeRegex(currency)}"\\s*:\\s*\\{([\\s\\S]*?)\\}`,
+  );
+  const quoteObject = quotePattern.exec(text)?.[1];
+  if (!quoteObject) return null;
+  return /"price"\s*:\s*(-?\d+(?:\.\d+)?)/.exec(quoteObject)?.[1] ?? null;
+}
+
+export function parseCmcConversionText(
+  text: string,
+  input: { assetId: number; currency: string; targetAt: string; maxOffsetSeconds: number },
+): NormalizedBenchmark {
+  const body = JSON.parse(text);
+  const priceText = extractPriceText(text, input.currency);
+  if (priceText && body?.data?.quote?.[input.currency]) {
+    body.data.quote[input.currency].price = priceText;
+  }
+  const normalized = normalizeCmcConversion(body, input);
+  normalized.responseDigest = createHash("sha256").update(text).digest("hex");
+  return normalized;
 }
 
 export function fixtureBenchmark(targetAt: string): NormalizedBenchmark {
@@ -115,7 +156,7 @@ export async function fetchCmcConversion(input: {
         quoteAt: null,
         creditCount: null,
       };
-    return normalizeCmcConversion(await response.json(), input);
+    return parseCmcConversionText(await response.text(), input);
   } catch {
     return {
       status: "unusable",

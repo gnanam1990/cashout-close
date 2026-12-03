@@ -12,6 +12,13 @@ test("operator can sign in and inspect a closed reconciliation", async ({ page }
   await page.goto(`/o/demo/batches/${evidence.batch_id}`);
   await expect(page.getByRole("heading", { name: evidence.batch_ref })).toBeVisible();
   await expect(page.getByText(/CMC/).first()).toBeVisible();
+  await page.getByRole("link", { name: "payout-001" }).click();
+  await expect(page.getByText("Row drill-down")).toBeVisible();
+  await expect(page.getByText("Approval → benchmark")).toBeVisible();
+  await expect(page.getByText("Residual gross − fee − net")).toBeVisible();
+  await page.goto(`/o/demo/batches/${evidence.batch_id}`);
+  await page.getByRole("link", { name: "payout-002" }).click();
   await expect(page.getByText("RESIDUAL_OVER_TOLERANCE")).toBeVisible();
+  await page.goto(`/o/demo/batches/${evidence.batch_id}`);
   await expect(page.getByRole("link", { name: /download redacted csv/i })).toBeVisible();
 });

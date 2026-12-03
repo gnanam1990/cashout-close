@@ -30,6 +30,36 @@ for (const viewport of [
   await page.screenshot({ path: `.local/ui-audit/${viewport.name}-batches.png`, fullPage: true });
   await page.goto(`${origin}/o/demo/batches/${e2e.batch_id}`, { waitUntil: "networkidle" });
   await page.screenshot({ path: `.local/ui-audit/${viewport.name}-detail.png`, fullPage: true });
+  const detailMetrics = await page.evaluate(() => {
+    const scrollWidth = document.documentElement.scrollWidth;
+    const innerWidth = window.innerWidth;
+    const buttons = Array.from(document.querySelectorAll("button,a,input"))
+      .map((element) => {
+        const rect = element.getBoundingClientRect();
+        return {
+          text: element.textContent?.trim().slice(0, 40) ?? element.tagName,
+          width: rect.width,
+          height: rect.height,
+          visible: rect.width > 0 && rect.height > 0,
+        };
+      })
+      .filter((item) => item.visible);
+    return {
+      scrollWidth,
+      innerWidth,
+      horizontalOverflow: scrollWidth > innerWidth + 1,
+      smallTargets: buttons.filter((item) => item.height < 40).slice(0, 10),
+    };
+  });
+  findings.push({
+    viewport: viewport.name,
+    url: page.url(),
+    consoleErrors: [...consoleErrors],
+    metrics: detailMetrics,
+  });
+  await page.getByRole("link", { name: "payout-001" }).click();
+  await page.waitForURL(/\/rows\//, { timeout: 10000 });
+  await page.screenshot({ path: `.local/ui-audit/${viewport.name}-row.png`, fullPage: true });
   const metrics = await page.evaluate(() => {
     const scrollWidth = document.documentElement.scrollWidth;
     const innerWidth = window.innerWidth;

@@ -277,7 +277,9 @@ export function BatchDetail({ org, batchId }: { org: string; batchId: string }) 
                 {runData.rows.map((row) => (
                   <tr key={row.payout_id}>
                     <td>
-                      {row.payout_id}
+                      <Link href={`/o/${org}/batches/${batchId}/rows/${row.id}`}>
+                        {row.payout_id}
+                      </Link>
                       <span className="table-sub">
                         {row.provider_ref} · {row.settlement_status}
                       </span>

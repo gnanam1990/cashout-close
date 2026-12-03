@@ -16,6 +16,8 @@ export interface ReconcileInput {
   evidenceConflict: boolean;
   residualToleranceMinor: bigint;
   maxApprovalGapMinor: bigint;
+  fiatScale?: number;
+  assetScale?: number;
 }
 
 export interface ReconcileOutput {
@@ -41,12 +43,16 @@ function divRoundTiesAway(numerator: bigint, denominator: bigint) {
   return remainder * 2n >= denominator ? quotient + 1n : quotient;
 }
 
-export function marketValueMinor(usdcAtomic: bigint, rate: string) {
+export function marketValueMinor(usdcAtomic: bigint, rate: string, fiatScale = 2, assetScale = 7) {
   if (usdcAtomic < 0n) throw new Error("USDC amount must be unsigned");
+  if (!Number.isInteger(fiatScale) || fiatScale < 0 || fiatScale > 8)
+    throw new Error("Unsupported fiat scale");
+  if (!Number.isInteger(assetScale) || assetScale < 0 || assetScale > 12)
+    throw new Error("Unsupported asset scale");
   const parts = decimalParts(rate);
   if (parts.negative || parts.numerator <= 0n) throw new Error("Rate must be positive");
-  const numerator = usdcAtomic * parts.numerator * 100n;
-  const denominator = 10_000_000n * 10n ** parts.scale;
+  const numerator = usdcAtomic * parts.numerator * 10n ** BigInt(fiatScale);
+  const denominator = 10n ** BigInt(assetScale) * 10n ** parts.scale;
   return divRoundTiesAway(numerator, denominator);
 }
 
@@ -57,7 +63,12 @@ function sub(a: bigint | null, b: bigint | null) {
 export function reconcileRow(input: ReconcileInput): ReconcileOutput {
   const benchmarkMinor =
     input.settlementVerified && input.convertedUsdcAtomic !== null && input.benchmarkRate !== null
-      ? marketValueMinor(input.convertedUsdcAtomic, input.benchmarkRate)
+      ? marketValueMinor(
+          input.convertedUsdcAtomic,
+          input.benchmarkRate,
+          input.fiatScale ?? 2,
+          input.assetScale ?? 7,
+        )
       : null;
   const approvalToBenchmarkMinor = sub(input.approvedMinor, benchmarkMinor);
   const benchmarkToGrossMinor = sub(benchmarkMinor, input.grossMinor);

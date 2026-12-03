@@ -22,7 +22,7 @@ pnpm dev
 
 The web app runs at `http://localhost:3000`. Demo credentials are written only to `.local/demo-credentials.json` with mode `600`; do not commit that file.
 
-Start the separate worker in another terminal:
+Start the separate worker in another terminal. It uses `WORKER_DATABASE_URL` and the least-privilege `cashout_worker` role rather than the web application role:
 
 ```bash
 pnpm worker:dev
@@ -54,7 +54,7 @@ pnpm test:e2e                       # Playwright smoke test, requires the dev se
 
 Bundled files in `docs/build-pack/08-reference/examples` are synthetic. The UI labels benchmark and settlement provenance as synthetic fixture evidence. The application blocks `CUSTOMER` evidence unless `ALLOW_CUSTOMER_DATA=true` is explicitly configured.
 
-Live CMC is intentionally **not** called without a user-provided API key. When `CMC_API_KEY` is present in the worker environment, reconciliation uses the read-only authenticated CMC conversion endpoint and reuses identical in-run target quotes through a zero-credit cache entry. Without that environment variable the deterministic demo uses clearly labeled fixture evidence. Stellar and CMC adapter helpers are read-only, bounded, server-side requests.
+Live CMC is intentionally **not** called without a user-provided API key. When `CMC_API_KEY` is present in the worker environment, the worker prefetches the read-only authenticated CMC conversion before opening the write transaction, reuses identical in-run target quotes through zero-credit cache entries, and applies `CMC_APP_REQUEST_LIMIT_PER_MINUTE` / `CMC_APP_DAILY_CREDIT_GUARD` guards. Without that environment variable the deterministic demo uses clearly labeled fixture evidence. Stellar and CMC adapter helpers are read-only, bounded, server-side requests.
 
 ## Operational boundaries
 
@@ -62,6 +62,6 @@ Live CMC is intentionally **not** called without a user-provided API key. When `
 - Writes require authenticated session, same-origin headers, CSRF token and idempotency keys.
 - Evidence imports are limited to 5 MiB and 5,000 rows.
 - Amounts stay exact integer minor-unit strings in contracts and `numeric(38,0)`/bigint-style arithmetic internally.
-- Jobs use PostgreSQL leases, fencing tokens and bounded retries.
-- Closed versions are immutable; corrections create a new draft revision.
-- Redacted exports omit recipient identifiers, Stellar addresses and raw provider payloads.
+- Jobs use PostgreSQL leases, fencing tokens, heartbeats and bounded retries.
+- Closed versions are immutable; corrections create a new draft revision and a superseding close version while preserving prior export bytes.
+- Redacted exports omit recipient identifiers, payout/provider references, Stellar addresses and raw provider payloads. Row drill-down screens preserve exact minor-unit lineage and evidence digests for authorized users.

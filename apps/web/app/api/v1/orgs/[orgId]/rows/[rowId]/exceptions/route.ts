@@ -28,10 +28,22 @@ export async function POST(
       });
     const count = await withTenant(getDbPool(), context.org.tenantId, async (db) => {
       const result = await db.query(
-        `update exceptions set state=$1,note=left(coalesce($2,''),300),acted_by=$3,acted_at=now()
+        `update exceptions set state=$1,owner_user_id=case when $1='assigned' then $3 else owner_user_id end,note=left(coalesce($2,''),300),acted_by=$3,acted_at=now()
          where tenant_id=$4 and run_id=(select run_id from row_results where tenant_id=$4 and id=$5) and payout_id=(select payout_id from row_results where tenant_id=$4 and id=$5)`,
         [action, body.note ?? "", context.actor.userId, context.org.tenantId, rowId],
       );
+      if ((result.rowCount ?? 0) > 0) {
+        await db.query(
+          "insert into audit_events (tenant_id,actor_id,action,object_type,object_id,metadata) values ($1,$2,$3,'row_result',$4,$5::jsonb)",
+          [
+            context.org.tenantId,
+            context.actor.userId,
+            `exception_${action}`,
+            rowId,
+            JSON.stringify({ action, note_length: body.note?.length ?? 0 }),
+          ],
+        );
+      }
       return result.rowCount;
     });
     return NextResponse.json({ updated: count });

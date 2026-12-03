@@ -50,6 +50,36 @@ describe("M05 reconciliation vectors", () => {
     expect(result.approvalGapMinor).toBe(25000n);
   });
 
+  it("T-030 deterministic randomized complete rows preserve signed telescoping", () => {
+    let seed = 42;
+    const random = () => {
+      seed = (seed * 1103515245 + 12345) % 2147483648;
+      return seed;
+    };
+    for (let index = 0; index < 100; index += 1) {
+      const approved = BigInt(100000 + (random() % 900000));
+      const gross = approved - BigInt(random() % 30000);
+      const fee = BigInt(random() % 15000);
+      const net = gross - fee - BigInt(random() % 10000);
+      const result = reconcileRow(
+        base({ approvedMinor: approved, grossMinor: gross, feeMinor: fee, netMinor: net }),
+      );
+      expect(result.residualMinor).toBe(gross - fee - net);
+      expect(result.approvalGapMinor).toBe(approved - net);
+      expect(
+        result.approvalToBenchmarkMinor! +
+          result.benchmarkToGrossMinor! +
+          fee +
+          result.residualMinor!,
+      ).toBe(result.approvalGapMinor);
+    }
+  });
+
+  it("program scales drive exact market conversion", () => {
+    expect(marketValueMinor(100000000n, "2.5", 0, 8)).toBe(3n);
+    expect(marketValueMinor(100000000n, "2.5", 2, 8)).toBe(250n);
+  });
+
   it("T-028 unobserved and conflicting states stay distinct", () => {
     const missing = reconcileRow(
       base({

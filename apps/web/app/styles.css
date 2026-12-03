@@ -222,10 +222,17 @@ p {
   gap: 6px;
 }
 .row-actions button {
+  min-height: 40px;
   border: 1px solid var(--stroke);
   background: white;
   border-radius: 6px;
   padding: 5px 8px;
+}
+
+td a {
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
 }
 
 .narrow-page {
