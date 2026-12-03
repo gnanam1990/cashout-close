@@ -97,3 +97,9 @@ Evidence classes: fixture, public, keyless, authenticated, production. Secrets a
 - Final UI audit: `pnpm exec tsx scripts/ui-audit.ts` exit 0 at desktop/tablet/phone widths for both batch detail and row drill-down; zero console errors, zero horizontal overflow and zero visible targets below 40px height. `ui-ux-pro-max` accessibility/responsive checklist guidance was applied to the new drill-down surface.
 - Final clean-checkout acceptance for commit `5b2389c`: cloned public `main` into `/tmp/cashout-hardened-90RPPO/repo`, ran `pnpm install --frozen-lockfile` and `pnpm verify`; exit 0 with 9 unit tests and 21 PostgreSQL integration tests passing.
 - GitHub CI green for `5b2389c`: run `47034780368`, `verify` job `144008129877`, exit 0 in 1m3s.
+
+## 2026-12-03 public entry copy correction
+
+- The root page no longer describes the application as an M00 scaffold. It accurately states the implemented read-only evidence comparison, exact minor-unit lineage, exception review and immutable redacted close workflow, with an explicit sign-in action.
+- `pnpm verify` exit 0 after the correction: 9 unit tests and 21 PostgreSQL integration tests passed.
+- Render proof at desktop 1440x900 and phone 390x844: updated copy visible, `Open sign-in` target 44px high, no console errors and no horizontal overflow.

@@ -53,6 +53,12 @@ p {
   color: var(--muted);
   line-height: 1.6;
 }
+.home-proof {
+  margin: 0 0 22px;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 650;
+}
 
 .auth-page {
   min-height: 100vh;
