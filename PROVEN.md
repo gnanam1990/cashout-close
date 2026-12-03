@@ -36,3 +36,13 @@ Evidence classes: fixture, public, keyless, authenticated, production. Secrets a
 - T-011/T-012/T-013 green: invalid PAID row rejects atomically, identical idempotent replay returns original outcome, mismatched key conflicts, concurrent same-revision evidence admits one writer.
 - T-014/T-015 green: provider correction appends revision 2 while preserving revision 1; wrong provider reference is stored as a safe conflict; CUSTOMER data is blocked unless explicitly configured.
 - JSON Schema parity unit test compiles the reference approved/provider/receipt schemas with Ajv and validates bundled examples.
+
+## 2026-12-03 M03-M06 reconciliation, worker and close
+
+- Red evidence: `tests/unit/reconcile.test.ts` initially failed because `packages/domain/src/reconcile` did not exist; adapter tests initially failed before `packages/adapters/src/stellar` and `packages/adapters/src/cmc` existed.
+- `pnpm verify` exit 0 after implementation: lint, format, strict typecheck, production build, 7 unit tests and 17 PostgreSQL integration tests passed.
+- Adapter evidence is fixture-labeled: bundled Horizon payment fixture verifies exact transaction, operation, payer, destination, USDC issuer and atomic amount; wrong destination remains unverified. No live Stellar write or payment action exists.
+- CMC normalization evidence is fixture/offline: exact rate `39.9`/`39.90`, quote timestamps and freshness status are represented without calling the live API. Authenticated live CMC remains `NOT_RUN` because no user key has been supplied.
+- Integration evidence: synthetic sample batch reconciles payout-001/002 benchmark value `399000`, payout-002 residual `10000`, approval gap `25000`, payout-003 `unobserved`; rerun replay is stable.
+- Close evidence: direct close before review rejects, maker close rejects, reviewer close succeeds as `closed_with_exceptions`, SHA-256 export digests are emitted, and correction draft advances the batch to revision 4.
+- Reconciliation work is queued through the durable jobs table and processed by the separate worker; row outputs, exceptions, review decisions, immutable closes and redacted CSV/JSON exports are tenant-scoped by RLS.

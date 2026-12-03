@@ -34,7 +34,12 @@ export async function GET(
          from evidence_imports where tenant_id = $1 and batch_id = $2 group by kind`,
         [context.org.tenantId, batchId],
       );
-      return { batch, rows: rows.rows, evidence: evidence.rows };
+      const close = await db.query(
+        `select id,status,json_digest,csv_digest,created_at from closes
+         where tenant_id=$1 and batch_id=$2 order by created_at desc limit 1`,
+        [context.org.tenantId, batchId],
+      );
+      return { batch, rows: rows.rows, evidence: evidence.rows, close: close.rows[0] ?? null };
     });
     if (!payload)
       return errorFromUnknown(

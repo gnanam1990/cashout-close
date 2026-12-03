@@ -22,7 +22,9 @@
     "test:unit": "vitest run --config vitest.unit.config.ts",
     "test:integration": "vitest run --config vitest.integration.config.ts",
     "test:e2e": "playwright test",
-    "verify": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm build && pnpm test:unit && pnpm test:integration"
+    "verify": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm build && pnpm test:unit && pnpm test:integration",
+    "worker:once": "pnpm --filter @cashout-close/worker exec tsx src/index.ts --once",
+    "worker:dev": "pnpm --filter @cashout-close/worker dev"
   },
   "dependencies": {
     "pg": "8.23.1"

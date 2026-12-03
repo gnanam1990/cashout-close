@@ -190,3 +190,40 @@ p {
     justify-content: space-between;
   }
 }
+
+.action-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 14px 0;
+}
+.secondary-button {
+  min-height: 42px;
+  border: 1px solid var(--stroke);
+  border-radius: 8px;
+  padding: 0 14px;
+  background: white;
+  color: var(--ink);
+  font-weight: 700;
+}
+.secondary-button:disabled {
+  opacity: 0.45;
+}
+.status-pill.good {
+  background: #dff7e9;
+  color: #17633f;
+}
+.status-pill.warn {
+  background: #fff2cf;
+  color: #765000;
+}
+.row-actions {
+  display: flex;
+  gap: 6px;
+}
+.row-actions button {
+  border: 1px solid var(--stroke);
+  background: white;
+  border-radius: 6px;
+  padding: 5px 8px;
+}

@@ -112,6 +112,9 @@ importers:
 
   packages/db:
     dependencies:
+      '@cashout-close/adapters':
+        specifier: workspace:*
+        version: link:../adapters
       '@cashout-close/contracts':
         specifier: workspace:*
         version: link:../contracts
