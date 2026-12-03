@@ -95,3 +95,5 @@ Evidence classes: fixture, public, keyless, authenticated, production. Secrets a
 - Stellar adapter hardening proof: mocked Horizon pagination preserves operation id `1152921504606846977` losslessly and rejects an untrusted cross-origin pagination URL; synthetic demo settlement still verifies only static fixture-labeled payment evidence.
 - Final hardening gate: `pnpm verify` exit 0 with 9 unit tests and 21 PostgreSQL integration tests; `pnpm test:e2e` exit 0 with the row drill-down smoke test.
 - Final UI audit: `pnpm exec tsx scripts/ui-audit.ts` exit 0 at desktop/tablet/phone widths for both batch detail and row drill-down; zero console errors, zero horizontal overflow and zero visible targets below 40px height. `ui-ux-pro-max` accessibility/responsive checklist guidance was applied to the new drill-down surface.
+- Final clean-checkout acceptance for commit `5b2389c`: cloned public `main` into `/tmp/cashout-hardened-90RPPO/repo`, ran `pnpm install --frozen-lockfile` and `pnpm verify`; exit 0 with 9 unit tests and 21 PostgreSQL integration tests passing.
+- GitHub CI green for `5b2389c`: run `47034780368`, `verify` job `144008129877`, exit 0 in 1m3s.
