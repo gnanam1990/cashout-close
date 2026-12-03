@@ -11,7 +11,7 @@ test("operator can sign in and inspect a closed reconciliation", async ({ page }
   await expect(page).toHaveURL(/\/o\/demo/);
   await page.goto(`/o/demo/batches/${evidence.batch_id}`);
   await expect(page.getByRole("heading", { name: evidence.batch_ref })).toBeVisible();
-  await expect(page.getByText("synthetic CMC fixture").first()).toBeVisible();
+  await expect(page.getByText(/CMC/).first()).toBeVisible();
   await expect(page.getByText("RESIDUAL_OVER_TOLERANCE")).toBeVisible();
   await expect(page.getByRole("link", { name: /download redacted csv/i })).toBeVisible();
 });

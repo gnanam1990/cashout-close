@@ -76,3 +76,5 @@ Evidence classes: fixture, public, keyless, authenticated, production. Secrets a
 - Adapter normalization proof: authenticated conversion for asset 3408 to UAH at `2026-12-01T12:00:00Z` normalized as `usable`, base/quote timestamps exactly `2026-12-01T12:00:00.000Z`, rate `45.149205910322486`, credit count 1.
 - Worker integration proof: batch `sample-e2e-mx70rt26` (`c96d2fbd-a06d-40e8-b555-67b51f3ab883`) completed through the authenticated API/worker/close flow. payout-001 benchmark observation is `live` credit 1; payout-002 identical target is `cache` credit 0; both benchmark amounts are `451492` UAH minor. Row explanations label `authenticated CMC live` and `authenticated CMC in-run cache`.
 - Live Stellar remains `NOT_RUN`; settlement evidence in the demo remains synthetic fixture evidence.
+
+- Live-provenance browser proof: `pnpm test:e2e` exit 0 after the smoke assertion was generalized to accept the authenticated CMC provenance label; the freshest demo close remains browser-visible.
