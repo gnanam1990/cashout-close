@@ -1,27 +1,7 @@
-import { randomBytes } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { Client } from "pg";
-import { applyMigrations, migrationDatabaseUrl } from "../../scripts/db-migrate-lib";
-
-async function withDisposableDatabase<T>(fn: (url: string) => Promise<T>) {
-  const adminUrl = migrationDatabaseUrl();
-  const admin = new Client({ connectionString: adminUrl });
-  const suffix = randomBytes(6).toString("hex");
-  const dbName = `cashout_test_${suffix}`;
-  await admin.connect();
-  try {
-    await admin.query(`create database "${dbName}"`);
-    const url = new URL(adminUrl);
-    url.pathname = `/${dbName}`;
-    return await fn(url.toString());
-  } finally {
-    try {
-      await admin.query(`drop database if exists "${dbName}" with (force)`);
-    } finally {
-      await admin.end();
-    }
-  }
-}
+import { applyMigrations } from "../../scripts/db-migrate-lib";
+import { withDisposableDatabase } from "./helpers";
 
 describe("T-002 migrations", () => {
   it("applies to an empty database and is idempotently tracked on rerun", async () => {

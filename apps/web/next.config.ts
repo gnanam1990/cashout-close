@@ -5,6 +5,7 @@ const nextConfig: NextConfig = {
   experimental: {
     externalDir: true,
   },
+  serverExternalPackages: ["pg", "argon2"],
 };
 
 export default nextConfig;

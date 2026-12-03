@@ -53,3 +53,140 @@ p {
   color: var(--muted);
   line-height: 1.6;
 }
+
+.auth-page {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+.auth-panel {
+  width: min(420px, 100%);
+  background: var(--surface);
+  border: 1px solid var(--stroke);
+  border-radius: 12px;
+  padding: 28px;
+  box-shadow: 0 20px 60px rgb(23 25 36 / 8%);
+}
+.auth-panel h1 {
+  margin: 0 0 20px;
+  font-size: 28px;
+}
+.auth-panel label {
+  display: grid;
+  gap: 8px;
+  margin: 14px 0;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 650;
+}
+.auth-panel input {
+  min-height: 44px;
+  border: 1px solid var(--stroke);
+  border-radius: 8px;
+  padding: 0 12px;
+  font: inherit;
+}
+.auth-panel input:focus {
+  outline: 3px solid rgb(56 97 251 / 20%);
+  border-color: var(--brand);
+}
+.auth-panel button,
+.button-link {
+  min-height: 44px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--brand);
+  color: white;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 16px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+.auth-panel button {
+  width: 100%;
+  margin-top: 16px;
+}
+.auth-panel button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+.form-error {
+  color: #992739;
+  font-size: 14px;
+}
+.app-shell {
+  min-height: 100vh;
+  padding: 24px;
+}
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin: 0 auto 24px;
+  max-width: 1180px;
+}
+.topbar h1 {
+  margin: 0;
+  font-size: 28px;
+}
+.topbar nav {
+  display: flex;
+  gap: 18px;
+  font-size: 14px;
+  font-weight: 650;
+}
+.muted-nav {
+  color: var(--muted);
+}
+.user-box {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.secondary-button {
+  min-height: 36px;
+  border: 1px solid var(--stroke);
+  border-radius: 8px;
+  background: var(--surface);
+  padding: 0 12px;
+  cursor: pointer;
+}
+.shell-card {
+  max-width: 1180px;
+  margin: 0 auto;
+  background: var(--surface);
+  border: 1px solid var(--stroke);
+  border-radius: 12px;
+  padding: 28px;
+}
+.shell-card h2 {
+  margin: 0 0 10px;
+  font-size: 22px;
+}
+.skeleton-line {
+  height: 16px;
+  width: 70%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #edf1f7, #f8fafd, #edf1f7);
+  margin: 16px 0;
+}
+.skeleton-line.short {
+  width: 42%;
+}
+@media (max-width: 720px) {
+  .topbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .user-box {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
