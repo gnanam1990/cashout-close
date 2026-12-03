@@ -57,3 +57,5 @@ Evidence classes: fixture, public, keyless, authenticated, production. Secrets a
 - Final local gate before M07 commit: `pnpm verify` exit 0, including lint, format check, strict typecheck, production build, 7 unit tests and 17 PostgreSQL integration tests.
 - GitHub CI was green for M02 (`58s`) and M03-M06 (`1m4s`); the older M01 run failed only because `DECISIONS.md` was not Prettier-formatted, and subsequent main runs corrected that formatting issue.
 - Live external evidence: authenticated CMC `NOT_RUN` because no CMC key has been supplied; live Stellar `NOT_RUN` because the event path uses synthetic fixture evidence. Adapter code paths are read-only and bounded.
+
+- Clean-checkout acceptance: cloned current public `main` into `/tmp/cashout-clean-8PvYkU/repo`, ran `pnpm install --frozen-lockfile` and `pnpm verify`; exit 0 with 7 unit tests and 17 PostgreSQL integration tests passing.
